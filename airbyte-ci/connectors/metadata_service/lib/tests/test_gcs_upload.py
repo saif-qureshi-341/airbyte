@@ -691,10 +691,10 @@ def test_upload_metadata_to_gcs_release_candidate(mocker, get_fixture_path, tmp_
 @pytest.mark.parametrize(
     "manifest_exists, components_py_exists",
     [
-        (True, True),
-        (True, False),
-        (False, True),
-        (False, False),
+        (True, True),    # Both files exist
+        (True, False),   # Only manifest exists
+        (False, True),   # Only components.py exists
+        (False, False),  # Neither file exists
     ],
 )
 def test_upload_metadata_to_gcs_with_manifest_files(
@@ -760,6 +760,25 @@ def test_upload_metadata_to_gcs_with_manifest_files(
         metadata_file_path,
         validator_opts=ValidatorOptions(docs_path=DOCS_PATH),
     )
+
+    # Add this debugging right before the assert_blob_upload calls
+    print(f"\n=== DEBUG INFO ===")
+    print(f"Test scenario: manifest_exists={manifest_exists}, components_py_exists={components_py_exists}")
+    print(f"Upload info uploaded_files: {[(f.id, f.uploaded, f.file_path) for f in upload_info.uploaded_files]}")
+
+    # Check what calls were actually made to the mock blobs
+    print(f"\nMock manifest latest blob calls:")
+    print(f"  upload_from_filename: {mocks['mock_manifest_latest_blob'].upload_from_filename.call_args_list}")
+    print(f"  upload_from_string: {mocks['mock_manifest_latest_blob'].upload_from_string.call_args_list}")
+
+    print(f"\nMock zip latest blob calls:")
+    print(f"  upload_from_filename: {mocks['mock_zip_latest_blob'].upload_from_filename.call_args_list}")
+    print(f"  upload_from_string: {mocks['mock_zip_latest_blob'].upload_from_string.call_args_list}")
+
+    print(f"\nExpected paths:")
+    print(f"  manifest: {expected_manifest_file_path}")
+    print(f"  components zip: {tmp_zip_file_path}")
+    print(f"===================\n")
 
     # Latest Uploads
 
