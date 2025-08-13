@@ -712,11 +712,21 @@ def test_upload_metadata_to_gcs_with_manifest_files(
     original_exists = Path.exists
 
     def fake_exists(self):
+        print(f"fake_exists called with: {self}")
+        print(f"expected_manifest_file_path: {expected_manifest_file_path}")
+        print(f"expected_components_py_file_path: {expected_components_py_file_path}")
+        print(f"manifest_exists: {manifest_exists}, components_py_exists: {components_py_exists}")
+
         if self == expected_manifest_file_path:
+            print(f"Returning {manifest_exists} for manifest")
             return manifest_exists
         if self == expected_components_py_file_path:
+            print(f"Returning {components_py_exists} for components.py")
             return components_py_exists
-        return original_exists(self)
+
+        result = original_exists(self)
+        print(f"Returning {result} for other path: {self}")
+        return result
 
     monkeypatch.setattr(Path, "exists", fake_exists)
 
